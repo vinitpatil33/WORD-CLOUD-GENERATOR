@@ -22,11 +22,15 @@ else:
     if topic:
         url = f"https://en.wikipedia.org/wiki/{topic.replace(' ', '_')}"
         try:
-            page = requests.get(url)
+            page = requests.get(url, timeout=10)
+            page.raise_for_status()
             soup = BeautifulSoup(page.text, "html.parser")
             text = " ".join(p.get_text() for p in soup.find_all("p"))
+            if not text.strip():
+                st.warning("No article text found. Try another topic.")
+                st.stop()
             st.success(f"Fetched text from Wikipedia for '{topic}' ✅")
-        except:
+        except requests.RequestException:
             st.error("Could not fetch data. Try another topic.")
 
 # --- Upload mask (optional shape) ---
