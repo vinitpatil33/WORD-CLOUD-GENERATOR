@@ -1,6 +1,5 @@
 import streamlit as st
 from wordcloud import WordCloud, STOPWORDS
-import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 import requests
@@ -62,13 +61,9 @@ if st.button("✨ Generate WordCloud"):
         )
         wc.generate(text)
 
-        # Display
-        fig, ax = plt.subplots(figsize=(10,10))
-        ax.imshow(wc, interpolation="bilinear")
-        ax.axis("off")
-        st.pyplot(fig)
+        image = wc.to_image()
+        st.image(image)
 
-        # Download
         buf = io.BytesIO()
-        wc.to_file("wordcloud.png")
-        st.download_button("⬇️ Download WordCloud", data=open("wordcloud.png","rb"), file_name="wordcloud.png", mime="image/png")
+        image.save(buf, format="PNG")
+        st.download_button("⬇️ Download WordCloud", data=buf.getvalue(), file_name="wordcloud.png", mime="image/png")
