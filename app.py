@@ -1,6 +1,5 @@
 import streamlit as st
 from wordcloud import WordCloud, STOPWORDS
-import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 import requests
@@ -23,11 +22,15 @@ else:
     if topic:
         url = f"https://en.wikipedia.org/wiki/{topic.replace(' ', '_')}"
         try:
-            page = requests.get(url)
+            page = requests.get(url, timeout=10)
+            page.raise_for_status()
             soup = BeautifulSoup(page.text, "html.parser")
             text = " ".join(p.get_text() for p in soup.find_all("p"))
+            if not text.strip():
+                st.warning("No article text found. Try another topic.")
+                st.stop()
             st.success(f"Fetched text from Wikipedia for '{topic}' ✅")
-        except:
+        except requests.RequestException:
             st.error("Could not fetch data. Try another topic.")
 
 # --- Upload mask (optional shape) ---
@@ -60,15 +63,15 @@ if st.button("✨ Generate WordCloud"):
             colormap=colormap,
             max_words=max_words
         )
-        wc.generate(text)
+        try:
+            wc.generate(text)
+        except ValueError:
+            st.warning("Try adding more descriptive words or using a mask with more space.")
+            st.stop()
 
-        # Display
-        fig, ax = plt.subplots(figsize=(10,10))
-        ax.imshow(wc, interpolation="bilinear")
-        ax.axis("off")
-        st.pyplot(fig)
+        image = wc.to_image()
+        st.image(image)
 
-        # Download
         buf = io.BytesIO()
-        wc.to_file("wordcloud.png")
-        st.download_button("⬇️ Download WordCloud", data=open("wordcloud.png","rb"), file_name="wordcloud.png", mime="image/png")
+        image.save(buf, format="PNG")
+        st.download_button("⬇️ Download WordCloud", data=buf.getvalue(), file_name="wordcloud.png", mime="image/png")
