@@ -59,7 +59,11 @@ if st.button("✨ Generate WordCloud"):
             colormap=colormap,
             max_words=max_words
         )
-        wc.generate(text)
+        try:
+            wc.generate(text)
+        except ValueError:
+            st.warning("Try adding more descriptive words or using a mask with more space.")
+            st.stop()
 
         image = wc.to_image()
         st.image(image)
