@@ -5,6 +5,7 @@ from PIL import Image
 import requests
 from bs4 import BeautifulSoup
 import io
+from urllib.parse import quote
 
 st.set_page_config(page_title="Creative WordCloud Generator", page_icon="🌈", layout="wide")
 
@@ -20,7 +21,7 @@ else:
     topic = st.text_input("Enter a topic (e.g. Artificial Intelligence):")
     text = ""
     if topic:
-        url = f"https://en.wikipedia.org/wiki/{topic.replace(' ', '_')}"
+        url = f"https://en.wikipedia.org/wiki/{quote(topic.strip().replace(' ', '_'), safe='')}"
         try:
             page = requests.get(url, timeout=10)
             page.raise_for_status()
@@ -37,7 +38,20 @@ else:
 mask_file = st.file_uploader("Upload a PNG/JPG mask for custom shape (optional):", type=["png","jpg","jpeg"])
 mask = None
 if mask_file:
-    mask = np.array(Image.open(mask_file))
+    try:
+        with Image.open(mask_file) as source:
+            if source.width * source.height > 12_000_000:
+                raise ValueError
+            source.thumbnail((1600, 1600))
+            rgba = source.convert("RGBA")
+            canvas = Image.new("RGB", source.size, "white")
+            canvas.paste(rgba, mask=rgba.getchannel("A"))
+            mask = np.array(canvas)
+            if np.all(mask == 255):
+                raise ValueError
+    except (OSError, ValueError, Image.DecompressionBombError):
+        st.error("Use a readable mask up to 12 megapixels with visible non-white areas.")
+        st.stop()
 
 # --- Settings ---
 col1, col2 = st.columns(2)

@@ -21,3 +21,7 @@ Open the local URL printed by Streamlit if your browser does not open automatica
 2. Optionally upload a PNG or JPG mask to shape the cloud.
 3. Choose the background color, contour color, color map, and maximum number of words.
 4. Select **Generate WordCloud**, then **Download WordCloud** to save `wordcloud.png`.
+
+## Shape masks
+
+Use a dark silhouette on a white or transparent background. Words fill the non-white area. A solid black circle on a transparent PNG produces a round cloud. Keep images within 12 megapixels. The app scales the longest side down to 1,600 pixels when needed. If words do not fit, try a wider silhouette.
