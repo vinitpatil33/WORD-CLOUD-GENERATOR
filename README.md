@@ -25,3 +25,12 @@ Open the local URL printed by Streamlit if your browser does not open automatica
 ## Shape masks
 
 Use a dark silhouette on a white or transparent background. Words fill the non-white area. A solid black circle on a transparent PNG produces a round cloud. Keep images within 12 megapixels. The app scales the longest side down to 1,600 pixels when needed. If words do not fit, try a wider silhouette.
+
+## Run with Docker
+
+```sh
+docker build -t word-cloud .
+docker run --rm -p 127.0.0.1:8501:8501 word-cloud
+```
+
+Open http://localhost:8501. Run `python -m unittest` in a local Python environment with the dependencies installed to check generation and mask handling.

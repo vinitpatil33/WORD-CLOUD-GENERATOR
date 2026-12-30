@@ -1,0 +1,21 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest -v
+      - run: docker build -t word-cloud .
+      - name: Check Streamlit health
+        run: |
+          docker run -d --name cloud-app -p 127.0.0.1:8501:8501 word-cloud
+          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8501/_stcore/health
